@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的自律小站</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      background: linear-gradient(135deg, #fdf2f8 0%, #f8fafc 45%, #eef2ff 100%);
+      color: #1f2937;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.5fr 0.8fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .hero-main {
+      padding: 28px;
+    }
+    .hero-main h1 {
+      margin: 0 0 10px;
+      font-size: 42px;
+      line-height: 1.15;
+    }
+    .hero-main p {
+      margin: 0;
+      font-size: 16px;
+      color: #64748b;
+      line-height: 1.8;
+    }
+    .hero-side {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .tag {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fce7f3;
+      color: #be185d;
+      font-size: 13px;
+      margin-bottom: 14px;
+      width: fit-content;
+      font-weight: 600;
+    }
+    .date-box {
+      font-size: 14px;
+      color: #64748b;
+      margin-top: 10px;
+    }
+
+    .calendar-shell {
+      background: #f8fafc;
+      border: 1px solid #eef2f7;
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .calendar-title {
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .calendar-nav {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      cursor: pointer;
+    }
+    .calendar-week,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .calendar-week {
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .calendar-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #eef2f7;
+      background: #fff;
+      color: #334155;
+    }
+    .calendar-cell.other-month {
+      background: #f8fafc;
+      color: #cbd5e1;
+    }
+    .calendar-cell.today {
+      border: 1px solid #f9a8d4;
+      background: linear-gradient(135deg, #fce7f3, #ede9fe);
+      color: #be185d;
+      font-weight: 800;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      padding: 22px;
+    }
+    .stat-title {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .stat-value {
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .stat-desc {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .double-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .section {
+      padding: 22px;
+    }
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #f472b6;
+      box-shadow: 0 0 0 4px rgba(244,114,182,0.12);
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: white;
+      font-weight: 700;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-secondary {
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+
+    .habit-list, .log-list, .goal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .habit-item, .log-item, .goal-item, .gym-box {
+      background: #f8fafc;
+      border: 1px solid #eef2f7;
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .habit-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .habit-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+    .habit-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #ec4899;
+    }
+    .habit-name.done {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .small {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .delete-btn {
+      background: transparent;
+      color: #94a3b8;
+      padding: 8px 10px;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f472b6, #8b5cf6);
+    }
+    .record-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .record-form .row > * {
+      flex: 1;
+      min-width: 180px;
+    }
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 8px;
+    }
+    .pill {
+      background: white;
+      color: #7c3aed;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #ede9fe;
+      display: inline-block;
+      margin-right: 8px;
+    }
+    .muted {
+      color: #64748b;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+    .footer-tip {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff1f2, #f5f3ff);
+      color: #6b7280;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .gym-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .gym-label {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .gym-number {
+      font-size: 24px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .layout, .double-layout { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .gym-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr; }
+      .hero-main h1 { font-size: 30px; }
+      .container { padding: 18px 12px 36px; }
+      .gym-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="card hero-main">
+        <div class="tag">我的自律小站</div>
+        <h1>今天也要慢慢变厉害</h1>
+        <p>
+          这里可以记录你的雅思学习、羽毛球训练、健身计划和每日复盘。
+          页面数据会自动保存在本地，适合当作你自己的专属自律网页。
+        </p>
+      </div>
+
+      <div class="card hero-side">
+        <div style="font-size:14px;color:#64748b;">今日状态</div>
+        <div style="font-size:28px;font-weight:800;margin-top:8px;">坚持一下</div>
+        <div class="date-box" id="todayText"></div>
+
+        <div class="calendar-shell">
+          <div class="calendar-header">
+            <button class="calendar-nav" onclick="changeMonth(-1)">‹</button>
+            <div class="calendar-title" id="calendarTitle"></div>
+            <button class="calendar-nav" onclick="changeMonth(1)">›</button>
+          </div>
+
+          <div class="calendar-week">
+            <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+          </div>
+
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card stat-card">
+        <div class="stat-title">今日完成率</div>
+        <div class="stat-value" id="completionRate">0%</div>
+        <div class="stat-desc">来自你的习惯打卡</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-title">已完成习惯</div>
+        <div class="stat-value" id="doneCount">0</div>
+        <div class="stat-desc">一步一步来也很好</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-title">雅思/英语记录</div>
+        <div class="stat-value" id="englishCount">0</div>
+        <div class="stat-desc">学习的每一天都算数</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-title">运动记录</div>
+        <div class="stat-value" id="sportCount">0</div>
+        <div class="stat-desc">羽毛球 + 健身</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="card section">
+        <h2>今日习惯打卡</h2>
+        <div class="row">
+          <div style="flex:1 1 320px;">
+            <input id="habitInput" placeholder="比如：雅思听力 20 分钟 / 健身 45 分钟" />
+          </div>
+          <div style="width:160px;">
+            <select id="habitCategory">
+              <option value="雅思">雅思</option>
+              <option value="羽毛球">羽毛球</option>
+              <option value="健身">健身</option>
+              <option value="记录">记录</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn-primary" onclick="addHabit()">添加习惯</button>
+          </div>
+        </div>
+        <div class="habit-list" id="habitList"></div>
+      </div>
+
+      <div class="card section">
+        <h2>本周目标</h2>
+        <div class="goal-list" id="goalList"></div>
+        <div class="footer-tip">
+          小建议：把目标拆小一点会更容易坚持，比如“背单词 20 个”“挥拍 100 次”“健身 40 分钟”。
+        </div>
+      </div>
+    </div>
+
+    <div class="double-layout">
+      <div class="card section">
+        <h2>健身次费换算</h2>
+
+        <div class="row">
+          <div style="flex:1;">
+            <div class="gym-label">健身卡总价（元）</div>
+            <input id="gymTotalPrice" type="number" min="0" placeholder="比如 700" />
+          </div>
+          <div style="flex:1;">
+            <div class="gym-label">已使用次数</div>
+            <input id="gymUsedCount" type="number" min="0" placeholder="比如 0" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div style="flex:1;">
+            <div class="gym-label">剩余次数</div>
+            <input id="gymRemainCount" type="number" min="0" placeholder="比如 18" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="btn-primary" onclick="saveGymData()">保存健身数据</button>
+          </div>
+        </div>
+
+        <div class="gym-grid">
+          <div class="gym-box">
+            <div class="gym-label">当前单次成本</div>
+            <div class="gym-number" id="gymCurrentCost">--</div>
+            <div class="small">公式：总价 ÷ 已使用次数</div>
+          </div>
+          <div class="gym-box">
+            <div class="gym-label">全部用完后的单次成本</div>
+            <div class="gym-number" id="gymFinalCost">--</div>
+            <div class="small">公式：总价 ÷（已使用 + 剩余）</div>
+          </div>
+        </div>
+
+        <div class="footer-tip">
+          你这个思路是对的。健身卡越多去几次，平均每次就越便宜，也更不容易觉得浪费。
+        </div>
+      </div>
+
+      <div class="card section">
+        <h2>健身卡使用小结</h2>
+        <div class="gym-box">
+          <div class="gym-label">总价</div>
+          <div class="gym-number" id="gymSummaryPrice">--</div>
+        </div>
+        <div class="gym-box" style="margin-top:12px;">
+          <div class="gym-label">已使用次数</div>
+          <div class="gym-number" id="gymSummaryUsed">--</div>
+        </div>
+        <div class="gym-box" style="margin-top:12px;">
+          <div class="gym-label">剩余次数</div>
+          <div class="gym-number" id="gymSummaryRemain">--</div>
+        </div>
+        <div class="footer-tip">
+          你现在输入 700 元、剩余 18 次之后，这里会自动帮你算出当前和最终的单次价格。
+        </div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <h2>学习 / 运动 / 复盘记录</h2>
+      <div class="record-grid">
+        <div class="record-form">
+          <div class="row">
+            <input id="logTitle" placeholder="记录标题，比如：完成一篇英文阅读" />
+            <select id="logType">
+              <option value="雅思">雅思</option>
+              <option value="英语">英语</option>
+              <option value="羽毛球">羽毛球</option>
+              <option value="健身">健身</option>
+              <option value="复盘">复盘</option>
+            </select>
+          </div>
+          <textarea id="logDetail" placeholder="写下今天做了什么、花了多久、状态如何、明天准备怎么做"></textarea>
+          <div class="row" style="margin-top:12px;">
+            <button class="btn-primary" onclick="addLog()">保存记录</button>
+            <button class="btn-secondary" onclick="resetAllData()">重置全部数据</button>
+          </div>
+        </div>
+        <div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const today = new Date();
+    let currentCalendarYear = today.getFullYear();
+    let currentCalendarMonth = today.getMonth();
+
+    const todayText = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    document.getElementById('todayText').textContent = `日期：${todayText}`;
+
+    const defaultHabits = [
+      { id: 1, name: '雅思听力 30 分钟', category: '雅思', done: true },
+      { id: 2, name: '背 20 个单词', category: '英语', done: false },
+      { id: 3, name: '打羽毛球', category: '羽毛球', done: false },
+      { id: 4, name: '健身 45 分钟', category: '健身', done: true },
+      { id: 5, name: '写今日复盘', category: '记录', done: false }
+    ];
+
+    const defaultGoals = [
+      { id: 1, title: '本周雅思/英语学习 5 天', progress: 60 },
+      { id: 2, title: '本周羽毛球 2 次', progress: 50 },
+      { id: 3, title: '本周健身 4 次', progress: 75 }
+    ];
+
+    const defaultLogs = [
+      { id: 1, type: '英语', title: '阅读一篇英文文章', detail: '完成一篇英文材料精读，并摘抄了新单词。', date: todayText },
+      { id: 2, type: '羽毛球', title: '步伐训练', detail: '练习了前后场移动和启动速度。', date: todayText },
+      { id: 3, type: '健身', title: '核心训练', detail: '完成平板支撑、深蹲和拉伸。', date: todayText }
+    ];
+
+    const defaultGym = {
+      totalPrice: 700,
+      usedCount: 0,
+      remainCount: 18
+    };
+
+    let habits = JSON.parse(localStorage.getItem('discipline_habits') || 'null') || defaultHabits;
+    let goals = JSON.parse(localStorage.getItem('discipline_goals') || 'null') || defaultGoals;
+    let logs = JSON.parse(localStorage.getItem('discipline_logs') || 'null') || defaultLogs;
+    let gymData = JSON.parse(localStorage.getItem('discipline_gym') || 'null') || defaultGym;
+
+    function saveData() {
+      localStorage.setItem('discipline_habits', JSON.stringify(habits));
+      localStorage.setItem('discipline_goals', JSON.stringify(goals));
+      localStorage.setItem('discipline_logs', JSON.stringify(logs));
+      localStorage.setItem('discipline_gym', JSON.stringify(gymData));
+    }
+
+    function renderCalendar(year, month) {
+      const title = document.getElementById('calendarTitle');
+      const grid = document.getElementById('calendarGrid');
+
+      title.textContent = `${year} 年 ${month + 1} 月`;
+      grid.innerHTML = '';
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const daysInMonth = lastDay.getDate();
+
+      let startWeekday = firstDay.getDay();
+      startWeekday = startWeekday === 0 ? 6 : startWeekday - 1;
+
+      const prevMonthLastDay = new Date(year, month, 0).getDate();
+
+      for (let i = 0; i < startWeekday; i++) {
+        const day = prevMonthLastDay - startWeekday + i + 1;
+        const cell = document.createElement('div');
+        cell.className = 'calendar-cell other-month';
+        cell.textContent = day;
+        grid.appendChild(cell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cell = document.createElement('div');
+        const isToday =
+          year === today.getFullYear() &&
+          month === today.getMonth() &&
+          day === today.getDate();
+
+        cell.className = `calendar-cell${isToday ? ' today' : ''}`;
+        cell.textContent = day;
+        grid.appendChild(cell);
+      }
+
+      const totalCells = startWeekday + daysInMonth;
+      const remain = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+
+      for (let i = 1; i <= remain; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'calendar-cell other-month';
+        cell.textContent = i;
+        grid.appendChild(cell);
+      }
+    }
+
+    function changeMonth(step) {
+      currentCalendarMonth += step;
+      if (currentCalendarMonth < 0) {
+        currentCalendarMonth = 11;
+        currentCalendarYear -= 1;
+      }
+      if (currentCalendarMonth > 11) {
+        currentCalendarMonth = 0;
+        currentCalendarYear += 1;
+      }
+      renderCalendar(currentCalendarYear, currentCalendarMonth);
+    }
+
+    function renderStats() {
+      const doneCount = habits.filter(h => h.done).length;
+      const rate = habits.length ? Math.round(doneCount / habits.length * 100) : 0;
+      const englishCount = logs.filter(l => l.type === '英语' || l.type === '雅思').length;
+      const sportCount = logs.filter(l => l.type === '羽毛球' || l.type === '健身').length;
+
+      document.getElementById('doneCount').textContent = doneCount;
+      document.getElementById('completionRate').textContent = rate + '%';
+      document.getElementById('englishCount').textContent = englishCount;
+      document.getElementById('sportCount').textContent = sportCount;
+    }
+
+    function renderHabits() {
+      const box = document.getElementById('habitList');
+      box.innerHTML = '';
+      habits.forEach(h => {
+        const item = document.createElement('div');
+        item.className = 'habit-item';
+        item.innerHTML = `
+          <div class="habit-left">
+            <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit(${h.id})" />
+            <div>
+              <div class="habit-name ${h.done ? 'done' : ''}">${h.name}</div>
+              <div class="small">${h.category}</div>
+            </div>
+          </div>
+          <button class="delete-btn" onclick="deleteHabit(${h.id})">删除</button>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    function renderGoals() {
+      const box = document.getElementById('goalList');
+      box.innerHTML = '';
+      goals.forEach(g => {
+        const item = document.createElement('div');
+        item.className = 'goal-item';
+        item.innerHTML = `
+          <div class="goal-top">
+            <span>${g.title}</span>
+            <strong>${g.progress}%</strong>
+          </div>
+          <div class="progress"><span style="width:${g.progress}%"></span></div>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    function renderLogs() {
+      const box = document.getElementById('logList');
+      box.innerHTML = '';
+      logs.slice().reverse().forEach(l => {
+        const item = document.createElement('div');
+        item.className = 'log-item';
+        item.innerHTML = `
+          <div class="log-head">
+            <div>
+              <span class="pill">${l.type}</span>
+              <span class="small">${l.date}</span>
+            </div>
+            <button class="delete-btn" onclick="deleteLog(${l.id})">删除</button>
+          </div>
+          <div style="font-weight:800;margin-bottom:8px;">${l.title}</div>
+          <div class="muted">${l.detail || '暂无内容'}</div>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    function renderGym() {
+      document.getElementById('gymTotalPrice').value = gymData.totalPrice ?? '';
+      document.getElementById('gymUsedCount').value = gymData.usedCount ?? '';
+      document.getElementById('gymRemainCount').value = gymData.remainCount ?? '';
+
+      const total = Number(gymData.totalPrice) || 0;
+      const used = Number(gymData.usedCount) || 0;
+      const remain = Number(gymData.remainCount) || 0;
+
+      const currentCost = used > 0 ? total / used : null;
+      const finalCost = (used + remain) > 0 ? total / (used + remain) : null;
+
+      document.getElementById('gymCurrentCost').textContent = currentCost ? `¥${currentCost.toFixed(2)}` : '--';
+      document.getElementById('gymFinalCost').textContent = finalCost ? `¥${finalCost.toFixed(2)}` : '--';
+
+      document.getElementById('gymSummaryPrice').textContent = total ? `¥${total}` : '--';
+      document.getElementById('gymSummaryUsed').textContent = used;
+      document.getElementById('gymSummaryRemain').textContent = remain;
+    }
+
+    function saveGymData() {
+      gymData.totalPrice = Number(document.getElementById('gymTotalPrice').value) || 0;
+      gymData.usedCount = Number(document.getElementById('gymUsedCount').value) || 0;
+      gymData.remainCount = Number(document.getElementById('gymRemainCount').value) || 0;
+      saveData();
+      refresh();
+    }
+
+    function addHabit() {
+      const input = document.getElementById('habitInput');
+      const category = document.getElementById('habitCategory');
+      const value = input.value.trim();
+      if (!value) return;
+      habits.push({ id: Date.now(), name: value, category: category.value, done: false });
+      input.value = '';
+      saveData();
+      refresh();
+    }
+
+    function toggleHabit(id) {
+      habits = habits.map(h => h.id === id ? { ...h, done: !h.done } : h);
+      saveData();
+      refresh();
+    }
+
+    function deleteHabit(id) {
+      habits = habits.filter(h => h.id !== id);
+      saveData();
+      refresh();
+    }
+
+    function addLog() {
+      const title = document.getElementById('logTitle');
+      const type = document.getElementById('logType');
+      const detail = document.getElementById('logDetail');
+      if (!title.value.trim()) return;
+      logs.push({
+        id: Date.now(),
+        title: title.value.trim(),
+        type: type.value,
+        detail: detail.value.trim(),
+        date: todayText
+      });
+      title.value = '';
+      detail.value = '';
+      saveData();
+      refresh();
+    }
+
+    function deleteLog(id) {
+      logs = logs.filter(l => l.id !== id);
+      saveData();
+      refresh();
+    }
+
+    function resetAllData() {
+      if (!confirm('确定要清空当前网页中的所有本地记录吗？')) return;
+      localStorage.removeItem('discipline_habits');
+      localStorage.removeItem('discipline_goals');
+      localStorage.removeItem('discipline_logs');
+      localStorage.removeItem('discipline_gym');
+      habits = [...defaultHabits];
+      goals = [...defaultGoals];
+      logs = [...defaultLogs];
+      gymData = { ...defaultGym };
+      saveData();
+      refresh();
+    }
+
+    function refresh() {
+      renderCalendar(currentCalendarYear, currentCalendarMonth);
+      renderStats();
+      renderHabits();
+      renderGoals();
+      renderLogs();
+      renderGym();
+    }
+
+    refresh();
+  </script>
+</body>
+</html>
